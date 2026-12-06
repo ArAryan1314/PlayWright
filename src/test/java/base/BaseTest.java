@@ -54,6 +54,9 @@ public class BaseTest {
 
     @BeforeMethod(alwaysRun = true)
     public void setupPage() {
+        if (browser == null) {
+            throw new IllegalStateException("Browser was not initialized in setupBrowser()");
+        }
         context = browser.newContext();
         page = context.newPage();
         page.setDefaultTimeout(ConfigReader.getTimeoutMs());
