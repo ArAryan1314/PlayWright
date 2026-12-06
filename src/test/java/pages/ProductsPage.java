@@ -57,5 +57,6 @@ public class ProductsPage {
     public void openCart() {
         cartLink.click();
         page.waitForURL("**/cart.html");
+        page.locator(".cart_list").waitFor();
     }
 }
