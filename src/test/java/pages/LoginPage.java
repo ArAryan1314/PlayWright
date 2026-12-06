@@ -2,26 +2,26 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.PlaywrightException;
 import config.ConfigReader;
 
 /**
  * Page Object for the SauceDemo login page.
  */
-public class LoginPage {
+public class LoginPage extends BasePage {
 
-    private final Page page;
     private final Locator usernameInput;
     private final Locator passwordInput;
     private final Locator loginButton;
     private final Locator errorBanner;
+    private final Locator errorDismissButton;
 
     public LoginPage(Page page) {
-        this.page = page;
+        super(page);
         this.usernameInput = page.locator("#user-name");
         this.passwordInput = page.locator("#password");
         this.loginButton = page.locator("#login-button");
         this.errorBanner = page.locator("[data-test='error']");
+        this.errorDismissButton = page.locator("[data-test='error-button']");
     }
 
     public void openLoginPage() {
@@ -46,20 +46,24 @@ public class LoginPage {
         clickLogin();
     }
 
+    public void loginAsStandardUser() {
+        openLoginPage();
+        login("standard_user", "secret_sauce");
+    }
+
     public boolean isErrorVisible() {
-        try {
-            errorBanner.waitFor(new Locator.WaitForOptions().setTimeout(5000));
-            return errorBanner.isVisible();
-        } catch (PlaywrightException e) {
-            return false;
-        }
+        return isVisibleWithin(errorBanner, SHORT_TIMEOUT_MS);
     }
 
     public String getErrorMessage() {
         return errorBanner.textContent();
     }
 
+    public void dismissError() {
+        errorDismissButton.click();
+    }
+
     public boolean isOnLoginPage() {
-        return loginButton.isVisible();
+        return isVisibleWithin(loginButton, SHORT_TIMEOUT_MS);
     }
 }

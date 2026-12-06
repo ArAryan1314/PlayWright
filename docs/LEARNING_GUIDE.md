@@ -55,7 +55,7 @@ Maven is both a **dependency manager** and a **build lifecycle runner**.
 | `.\mvnw.cmd test` | Compiles and runs all tests defined in `testng.xml` |
 | `.\mvnw.cmd test -Dheadless=false` | Runs tests with a visible browser window |
 | `.\mvnw.cmd test -Dtest=LoginTest` | Runs only `LoginTest` |
-| `.\mvnw.cmd exec:java -Dexec.args="codegen https://www.saucedemo.com/"` | Launches Playwright Codegen recorder |
+| `.\mvnw.cmd exec:java "-Dexec.args=codegen https://www.saucedemo.com/"` | Launches Playwright Codegen recorder |
 
 ---
 
@@ -161,7 +161,7 @@ Remove-Item Env:PWDEBUG
 ### 3. Record Tests with Codegen
 Generate Playwright Java locators by clicking through the browser:
 ```powershell
-.\mvnw.cmd exec:java -Dexec.args="codegen https://www.saucedemo.com/"
+.\mvnw.cmd exec:java "-Dexec.args=codegen https://www.saucedemo.com/"
 ```
 
 ### 4. Failure Screenshots
@@ -171,23 +171,20 @@ When any `@Test` fails, `BaseTest.closePage(ITestResult result)` automatically s
 ### 5. Playwright Tracing (Optional Extension)
 You can record full DOM snapshots, network requests, and console logs by adding `context.tracing().start(...)` in `BaseTest.setupPage()` and saving a `.zip` trace on failure, then viewing it with:
 ```powershell
-.\mvnw.cmd exec:java -Dexec.args="show-trace target/traces/trace.zip"
+.\mvnw.cmd exec:java "-Dexec.args=show-trace target/traces/trace.zip"
 ```
 
 ---
 
 ## 7. Next Learning Exercises
 
-Try extending this project with these hands-on exercises:
+Now that `BasePage`, `ProductDetailsPage`, `CheckoutPage`, `@DataProvider` login/checkout matrices, and product sorting tests are implemented, try extending the suite with:
 
-1. **Checkout Page & End-to-End Test**:
-   - Create `CheckoutPage.java` (`fillCustomerInfo(first, last, zip)`, `finishOrder()`, `getConfirmationMessage()`).
-   - Add an E2E test in `CartTest` (or a new `CheckoutTest`) that logs in, adds an item, opens cart, clicks `checkout` (`CartPage.clickCheckout()` is already ready!), completes checkout, and asserts `"Thank you for your order!"`.
-2. **Data-Driven Login Tests with `@DataProvider`**:
-   - Parameterize `LoginTest` using TestNG `@DataProvider` to test `standard_user`, `problem_user`, `performance_glitch_user`, and invalid credentials cleanly.
-3. **Product Sorting Verification**:
-   - Add a `sortBy(String option)` method in `ProductsPage` using `.product_sort_container` (`lohi`, `hilo`, `az`, `za`) and assert the product prices/names are sorted correctly.
-4. **Playwright Trace on Failure**:
+1. **Playwright Trace on Failure**:
    - Update `BaseTest` to start `Tracing` before each test and export `target/traces/<method>.zip` only when `result.getStatus() == ITestResult.FAILURE`.
-5. **Parallel Execution**:
-   - Add `parallel="classes" thread-count="2"` to `testng.xml` and verify `LoginTest` and `CartTest` pass concurrently (`BaseTest` creates a separate `Browser` instance per test class, so class-level parallelism is already thread-safe!).
+2. **Parallel Execution**:
+   - Add `parallel="classes" thread-count="2"` to `testng.xml` and verify `LoginTest`, `ProductsTest`, `CartTest`, and `CheckoutTest` pass concurrently (`BaseTest` creates a separate `Browser` instance per test class, so class-level parallelism is already thread-safe!).
+3. **Cart Persistence & Reset App State**:
+   - Add a helper in `BasePage` for `#reset_sidebar_link` and verify cart state clears cleanly after resetting the app.
+4. **Allure or Extent HTML Reporting**:
+   - Attach failure screenshots from `target/screenshots/` directly into TestNG listeners for richer dashboards.

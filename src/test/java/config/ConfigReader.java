@@ -37,11 +37,29 @@ public final class ConfigReader {
     }
 
     public static double getSlowMo() {
-        return Double.parseDouble(getString("slow.mo", "slowMo", "0"));
+        double slowMo = parseNonNegativeDouble("slow.mo", "slowMo", "0");
+        return slowMo;
     }
 
     public static double getTimeoutMs() {
-        return Double.parseDouble(getString("timeout.ms", "timeoutMs", "30000"));
+        double timeoutMs = parseNonNegativeDouble("timeout.ms", "timeoutMs", "30000");
+        if (timeoutMs <= 0) {
+            throw new IllegalArgumentException("timeoutMs must be greater than 0, got: " + timeoutMs);
+        }
+        return timeoutMs;
+    }
+
+    private static double parseNonNegativeDouble(String propertyKey, String altSystemKey, String defaultValue) {
+        String raw = getString(propertyKey, altSystemKey, defaultValue);
+        try {
+            double value = Double.parseDouble(raw);
+            if (value < 0) {
+                throw new IllegalArgumentException(altSystemKey + " cannot be negative, got: " + raw);
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid numeric value for " + altSystemKey + ": '" + raw + "'", e);
+        }
     }
 
     public static boolean isScreenshotOnFailure() {

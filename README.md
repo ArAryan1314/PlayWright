@@ -39,12 +39,17 @@ PlayWright/
 │       │   ├── config/
 │       │   │   └── ConfigReader.java    # Reads config.properties + -D JVM overrides
 │       │   ├── pages/
-│       │   │   ├── LoginPage.java       # Login page locators & actions
-│       │   │   ├── ProductsPage.java    # Inventory catalog locators & actions
-│       │   │   └── CartPage.java        # Shopping cart locators & actions
+│       │   │   ├── BasePage.java            # Shared waits, item card lookup & logout
+│       │   │   ├── LoginPage.java           # Login page locators & actions
+│       │   │   ├── ProductsPage.java        # Catalog, sorting & cart badge actions
+│       │   │   ├── ProductDetailsPage.java  # Single product view & cart actions
+│       │   │   ├── CartPage.java            # Shopping cart locators & actions
+│       │   │   └── CheckoutPage.java        # Checkout steps, totals & confirmation
 │       │   └── tests/
-│       │       ├── LoginTest.java       # Authentication test cases
-│       │       └── CartTest.java        # Shopping cart test cases
+│       │       ├── LoginTest.java           # Auth, logout & DataProvider tests
+│       │       ├── ProductsTest.java        # Catalog, sorting & product details tests
+│       │       ├── CartTest.java            # Shopping cart & navigation tests
+│       │       └── CheckoutTest.java        # E2E purchase & form validation tests
 │       └── resources/
 │           ├── config.properties        # Default runtime settings
 │           └── simplelogger.properties  # SLF4J Simple formatting & log level
@@ -74,11 +79,11 @@ PlayWright/
 ### 1. Install Playwright Browsers (first-time setup)
 
 ```powershell
-# Windows (install Chromium only, fastest)
-.\mvnw.cmd exec:java -Dexec.args="install chromium"
+# Windows PowerShell (quote -Dexec.args=... so PowerShell does not split on the dot)
+.\mvnw.cmd exec:java "-Dexec.args=install chromium"
 
 # Or install all browsers (Chromium, Firefox, WebKit)
-.\mvnw.cmd exec:java -Dexec.args="install"
+.\mvnw.cmd exec:java "-Dexec.args=install"
 ```
 
 ```bash
