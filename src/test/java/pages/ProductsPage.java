@@ -40,7 +40,10 @@ public class ProductsPage {
     }
 
     public void addProductToCart(String productName) {
-        Locator itemCard = page.locator(".inventory_item", new Page.LocatorOptions().setHasText(productName));
+        Locator exactTitle = page.locator(".inventory_item_name")
+                .getByText(productName, new Locator.GetByTextOptions().setExact(true));
+        Locator itemCard = page.locator(".inventory_item")
+                .filter(new Locator.FilterOptions().setHas(exactTitle));
         itemCard.locator("button:has-text('Add to cart')").click();
     }
 

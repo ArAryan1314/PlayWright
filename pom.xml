@@ -23,6 +23,8 @@
         <browser>chromium</browser>
         <headless>true</headless>
         <slowMo>0</slowMo>
+        <timeoutMs>30000</timeoutMs>
+        <screenshotOnFailure>true</screenshotOnFailure>
         <baseUrl>https://www.saucedemo.com/</baseUrl>
     </properties>
 
@@ -90,6 +92,8 @@
                         <browser>${browser}</browser>
                         <headless>${headless}</headless>
                         <slowMo>${slowMo}</slowMo>
+                        <timeoutMs>${timeoutMs}</timeoutMs>
+                        <screenshotOnFailure>${screenshotOnFailure}</screenshotOnFailure>
                         <base.url>${baseUrl}</base.url>
                     </systemPropertyVariables>
                 </configuration>

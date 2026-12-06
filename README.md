@@ -74,11 +74,11 @@ PlayWright/
 ### 1. Install Playwright Browsers (first-time setup)
 
 ```powershell
-# Windows (install Chromium only, fastest)
-.\mvnw.cmd exec:java -Dexec.args="install chromium"
+# Windows PowerShell (quote -Dexec.args=... so PowerShell does not split on the dot)
+.\mvnw.cmd exec:java "-Dexec.args=install chromium"
 
 # Or install all browsers (Chromium, Firefox, WebKit)
-.\mvnw.cmd exec:java -Dexec.args="install"
+.\mvnw.cmd exec:java "-Dexec.args=install"
 ```
 
 ```bash

@@ -55,7 +55,7 @@ Maven is both a **dependency manager** and a **build lifecycle runner**.
 | `.\mvnw.cmd test` | Compiles and runs all tests defined in `testng.xml` |
 | `.\mvnw.cmd test -Dheadless=false` | Runs tests with a visible browser window |
 | `.\mvnw.cmd test -Dtest=LoginTest` | Runs only `LoginTest` |
-| `.\mvnw.cmd exec:java -Dexec.args="codegen https://www.saucedemo.com/"` | Launches Playwright Codegen recorder |
+| `.\mvnw.cmd exec:java "-Dexec.args=codegen https://www.saucedemo.com/"` | Launches Playwright Codegen recorder |
 
 ---
 
@@ -161,7 +161,7 @@ Remove-Item Env:PWDEBUG
 ### 3. Record Tests with Codegen
 Generate Playwright Java locators by clicking through the browser:
 ```powershell
-.\mvnw.cmd exec:java -Dexec.args="codegen https://www.saucedemo.com/"
+.\mvnw.cmd exec:java "-Dexec.args=codegen https://www.saucedemo.com/"
 ```
 
 ### 4. Failure Screenshots
@@ -171,7 +171,7 @@ When any `@Test` fails, `BaseTest.closePage(ITestResult result)` automatically s
 ### 5. Playwright Tracing (Optional Extension)
 You can record full DOM snapshots, network requests, and console logs by adding `context.tracing().start(...)` in `BaseTest.setupPage()` and saving a `.zip` trace on failure, then viewing it with:
 ```powershell
-.\mvnw.cmd exec:java -Dexec.args="show-trace target/traces/trace.zip"
+.\mvnw.cmd exec:java "-Dexec.args=show-trace target/traces/trace.zip"
 ```
 
 ---
