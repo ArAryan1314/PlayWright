@@ -2,7 +2,6 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.WaitForSelectorState;
 
 import java.util.List;
@@ -10,9 +9,8 @@ import java.util.List;
 /**
  * Page Object for the SauceDemo shopping cart page.
  */
-public class CartPage {
+public class CartPage extends BasePage {
 
-    private final Page page;
     private final Locator cartList;
     private final Locator cartItems;
     private final Locator cartItemNames;
@@ -20,7 +18,7 @@ public class CartPage {
     private final Locator checkoutButton;
 
     public CartPage(Page page) {
-        this.page = page;
+        super(page);
         this.cartList = page.locator(".cart_list");
         this.cartItems = page.locator(".cart_item");
         this.cartItemNames = page.locator(".cart_item .inventory_item_name");
@@ -43,19 +41,27 @@ public class CartPage {
     }
 
     public boolean isProductInCart(String productName) {
-        try {
-            cartItemNames.getByText(productName, new Locator.GetByTextOptions().setExact(true))
-                    .waitFor(new Locator.WaitForOptions().setTimeout(5000));
-            return true;
-        } catch (PlaywrightException e) {
-            return false;
-        }
+        Locator exactItem = cartItemNames.getByText(productName, new Locator.GetByTextOptions().setExact(true));
+        return isVisibleWithin(exactItem, SHORT_TIMEOUT_MS);
+    }
+
+    public String getProductPrice(String productName) {
+        return exactItemCard(".cart_item", productName)
+                .locator(".inventory_item_price")
+                .textContent()
+                .trim();
+    }
+
+    public int getProductQuantity(String productName) {
+        String qty = exactItemCard(".cart_item", productName)
+                .locator(".cart_quantity")
+                .textContent()
+                .trim();
+        return Integer.parseInt(qty);
     }
 
     public void removeProduct(String productName) {
-        Locator exactTitle = page.locator(".inventory_item_name")
-                .getByText(productName, new Locator.GetByTextOptions().setExact(true));
-        Locator cartItem = cartItems.filter(new Locator.FilterOptions().setHas(exactTitle));
+        Locator cartItem = exactItemCard(".cart_item", productName);
         cartItem.locator("button:has-text('Remove')").click();
         cartItem.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED));
     }
@@ -65,8 +71,9 @@ public class CartPage {
         page.waitForURL("**/inventory.html");
     }
 
-    public void clickCheckout() {
+    public CheckoutPage clickCheckout() {
         checkoutButton.click();
         page.waitForURL("**/checkout-step-one.html");
+        return new CheckoutPage(page);
     }
 }

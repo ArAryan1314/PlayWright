@@ -20,8 +20,7 @@ public class CartTest extends BaseTest {
         ProductsPage productsPage = new ProductsPage(page);
         CartPage cartPage = new CartPage(page);
 
-        loginPage.openLoginPage();
-        loginPage.login("standard_user", "secret_sauce");
+        loginPage.loginAsStandardUser();
 
         productsPage.addBackpackToCart();
         Assert.assertEquals(productsPage.getCartBadgeCount(), 1);
@@ -37,8 +36,7 @@ public class CartTest extends BaseTest {
         ProductsPage productsPage = new ProductsPage(page);
         CartPage cartPage = new CartPage(page);
 
-        loginPage.openLoginPage();
-        loginPage.login("standard_user", "secret_sauce");
+        loginPage.loginAsStandardUser();
 
         productsPage.addProductToCart("Sauce Labs Backpack");
         productsPage.addProductToCart("Sauce Labs Bike Light");
@@ -58,8 +56,7 @@ public class CartTest extends BaseTest {
         ProductsPage productsPage = new ProductsPage(page);
         CartPage cartPage = new CartPage(page);
 
-        loginPage.openLoginPage();
-        loginPage.login("standard_user", "secret_sauce");
+        loginPage.loginAsStandardUser();
 
         productsPage.addProductToCart("Sauce Labs Backpack");
         productsPage.openCart();
@@ -68,5 +65,36 @@ public class CartTest extends BaseTest {
         cartPage.removeProduct("Sauce Labs Backpack");
         Assert.assertEquals(cartPage.getCartItemCount(), 0);
         logger.info("Product successfully removed from cart");
+    }
+
+    @Test
+    public void continueShoppingReturnsToProducts() {
+        LoginPage loginPage = new LoginPage(page);
+        ProductsPage productsPage = new ProductsPage(page);
+        CartPage cartPage = new CartPage(page);
+
+        loginPage.loginAsStandardUser();
+        productsPage.addProductToCart("Sauce Labs Bolt T-Shirt");
+        productsPage.openCart();
+
+        cartPage.continueShopping();
+        Assert.assertTrue(productsPage.isOnProductsPage(), "Expected Continue Shopping to return to inventory page");
+        Assert.assertEquals(productsPage.getCartBadgeCount(), 1, "Expected cart badge count to persist");
+        logger.info("Continue shopping flow verified");
+    }
+
+    @Test
+    public void cartDisplaysItemPriceAndQuantity() {
+        LoginPage loginPage = new LoginPage(page);
+        ProductsPage productsPage = new ProductsPage(page);
+        CartPage cartPage = new CartPage(page);
+
+        loginPage.loginAsStandardUser();
+        productsPage.addProductToCart("Sauce Labs Backpack");
+        productsPage.openCart();
+
+        Assert.assertEquals(cartPage.getProductQuantity("Sauce Labs Backpack"), 1);
+        Assert.assertEquals(cartPage.getProductPrice("Sauce Labs Backpack"), "$29.99");
+        logger.info("Cart item quantity and price verified");
     }
 }

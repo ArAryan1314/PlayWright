@@ -178,16 +178,13 @@ You can record full DOM snapshots, network requests, and console logs by adding 
 
 ## 7. Next Learning Exercises
 
-Try extending this project with these hands-on exercises:
+Now that `BasePage`, `ProductDetailsPage`, `CheckoutPage`, `@DataProvider` login/checkout matrices, and product sorting tests are implemented, try extending the suite with:
 
-1. **Checkout Page & End-to-End Test**:
-   - Create `CheckoutPage.java` (`fillCustomerInfo(first, last, zip)`, `finishOrder()`, `getConfirmationMessage()`).
-   - Add an E2E test in `CartTest` (or a new `CheckoutTest`) that logs in, adds an item, opens cart, clicks `checkout` (`CartPage.clickCheckout()` is already ready!), completes checkout, and asserts `"Thank you for your order!"`.
-2. **Data-Driven Login Tests with `@DataProvider`**:
-   - Parameterize `LoginTest` using TestNG `@DataProvider` to test `standard_user`, `problem_user`, `performance_glitch_user`, and invalid credentials cleanly.
-3. **Product Sorting Verification**:
-   - Add a `sortBy(String option)` method in `ProductsPage` using `.product_sort_container` (`lohi`, `hilo`, `az`, `za`) and assert the product prices/names are sorted correctly.
-4. **Playwright Trace on Failure**:
+1. **Playwright Trace on Failure**:
    - Update `BaseTest` to start `Tracing` before each test and export `target/traces/<method>.zip` only when `result.getStatus() == ITestResult.FAILURE`.
-5. **Parallel Execution**:
-   - Add `parallel="classes" thread-count="2"` to `testng.xml` and verify `LoginTest` and `CartTest` pass concurrently (`BaseTest` creates a separate `Browser` instance per test class, so class-level parallelism is already thread-safe!).
+2. **Parallel Execution**:
+   - Add `parallel="classes" thread-count="2"` to `testng.xml` and verify `LoginTest`, `ProductsTest`, `CartTest`, and `CheckoutTest` pass concurrently (`BaseTest` creates a separate `Browser` instance per test class, so class-level parallelism is already thread-safe!).
+3. **Cart Persistence & Reset App State**:
+   - Add a helper in `BasePage` for `#reset_sidebar_link` and verify cart state clears cleanly after resetting the app.
+4. **Allure or Extent HTML Reporting**:
+   - Attach failure screenshots from `target/screenshots/` directly into TestNG listeners for richer dashboards.

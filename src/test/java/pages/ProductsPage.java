@@ -2,37 +2,62 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.PlaywrightException;
+
+import java.util.List;
 
 /**
  * Page Object for the SauceDemo inventory/products catalog page.
  */
-public class ProductsPage {
+public class ProductsPage extends BasePage {
 
-    private final Page page;
     private final Locator pageTitle;
+    private final Locator inventoryList;
+    private final Locator inventoryItems;
+    private final Locator itemNames;
+    private final Locator itemPrices;
+    private final Locator sortSelect;
     private final Locator cartLink;
     private final Locator cartBadge;
 
     public ProductsPage(Page page) {
-        this.page = page;
+        super(page);
         this.pageTitle = page.locator("[data-test='title']");
+        this.inventoryList = page.locator(".inventory_list");
+        this.inventoryItems = page.locator(".inventory_item");
+        this.itemNames = page.locator(".inventory_item_name");
+        this.itemPrices = page.locator(".inventory_item_price");
+        this.sortSelect = page.locator("[data-test='product-sort-container']");
         this.cartLink = page.locator(".shopping_cart_link");
         this.cartBadge = page.locator("[data-test='shopping-cart-badge']");
     }
 
     public boolean isOnProductsPage() {
-        try {
-            page.waitForURL("**/inventory.html", new Page.WaitForURLOptions().setTimeout(5000));
-            pageTitle.waitFor(new Locator.WaitForOptions().setTimeout(5000));
-            return pageTitle.isVisible();
-        } catch (PlaywrightException e) {
-            return false;
-        }
+        return waitForUrlAndVisible("**/inventory.html", pageTitle);
     }
 
     public String getPageTitle() {
         return pageTitle.textContent();
+    }
+
+    public int getProductCount() {
+        inventoryList.waitFor();
+        return inventoryItems.count();
+    }
+
+    public List<String> getProductNames() {
+        inventoryList.waitFor();
+        return itemNames.allTextContents();
+    }
+
+    public List<Double> getProductPrices() {
+        inventoryList.waitFor();
+        return itemPrices.allTextContents().stream()
+                .map(price -> Double.parseDouble(price.replace("$", "").trim()))
+                .toList();
+    }
+
+    public void sortBy(String optionValue) {
+        sortSelect.selectOption(optionValue);
     }
 
     public void addBackpackToCart() {
@@ -40,11 +65,21 @@ public class ProductsPage {
     }
 
     public void addProductToCart(String productName) {
-        Locator exactTitle = page.locator(".inventory_item_name")
-                .getByText(productName, new Locator.GetByTextOptions().setExact(true));
-        Locator itemCard = page.locator(".inventory_item")
-                .filter(new Locator.FilterOptions().setHas(exactTitle));
-        itemCard.locator("button:has-text('Add to cart')").click();
+        exactItemCard(".inventory_item", productName)
+                .locator("button:has-text('Add to cart')")
+                .click();
+    }
+
+    public void removeProductFromCatalog(String productName) {
+        exactItemCard(".inventory_item", productName)
+                .locator("button:has-text('Remove')")
+                .click();
+    }
+
+    public ProductDetailsPage openProductDetails(String productName) {
+        itemNames.getByText(productName, new Locator.GetByTextOptions().setExact(true)).click();
+        page.waitForURL("**/inventory-item.html*");
+        return new ProductDetailsPage(page);
     }
 
     public int getCartBadgeCount() {
